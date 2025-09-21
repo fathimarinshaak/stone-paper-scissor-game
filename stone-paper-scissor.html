@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STONE PAPER SCISSOR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+
+    <style>
+        *{
+            box-sizing: border-box;
+        }
+
+        .card{
+            height: 50vh;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-evenly;
+            gap: 30px;
+            border: none;
+        }
+
+        .player-1,.computer{
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            align-items: center;
+        }
+
+        .playbutton{
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+
+    <section style="padding: 40px; width: 100%;height: fit-content; display: flex;flex-direction: column;align-items: center;justify-content: space-between;">
+        <div class="row">
+            <h1 class="text-center text-info p-2 col-12">GAME ON !!</h1> 
+        </div>
+        <div class="card row" style="width: 100%; display: flex;justify-content: space-evenly;align-items: center;">
+            <div class="player-1 col-3 row" >
+                <img src="./que.png" alt="1" height="150px" width="150px" id="image1" class="col-4">
+                <input type="text" readonly id="name1" class="col-6">
+                <p class="text-center" id="score1">0</p>
+            </div>
+            <div class="col-4 " style="display: flex;flex-direction: column;align-items: center;width: fit-content;" id="gametimer">
+                <div class="col-3" style="width: 100px;height: 100px;border-radius: 50%;display: flex;justify-content: center;align-items: center;">
+                    <b class="timer" style="color: red;font-size: 50px;"></b>
+                </div>
+                <b>seconds</b>
+                <b>left</b>
+            </div>
+            <div class="computer col-3 row" >
+                <img src="./que.png" alt="2" height="150px" width="150px" id="image2" class="col-4">
+                <input type="text" readonly id="name2" value="computer" class="col-6">
+                <p class="text-center" id="score2">0</p>
+            </div>
+        </div>
+        <div class="playbutton row">
+            <h5 class="text-center mt-4" id="currentround"></h5>
+            <button class="btn btn-info col-4" id="playbutton" style="display:inline-block;width: 100px;" onclick="playRound()">play</button>
+            <button class="btn btn-info col-4" id="gameOverbutton" style="display:inline-block;width: 200px;" onclick="gameOver()">Game Over</button>
+        </div>
+        <div class="playerschoice" id="playerschoice" style="border-radius: 20px; width: fit-content; padding: 10px;border: 1px solid rgb(86, 142, 216);display: flex;flex-direction: column;align-items: center;justify-content: space-between;">
+            <h4 class="text-center text-dark">SELECT YOUR CHOICE</h4>
+            <span class="choices" style="display: flex;align-items: flex-start;justify-content: space-between;flex-direction: row;gap: 30px;">
+                <img src="./paper.jpg" alt="paper" height="50px" width="40px" id="paper" class="options" onclick="selectOption('paper')">
+                <img src="./scissor.jpg" alt="scissor" height="50px" width="40px" id="scissor" class="options" onclick="selectOption('scissor')">
+                <img src="./stone.jpg" alt="stone" height="50px" width="40px" id="stone" class="options" onclick="selectOption('stone')">
+            </span>
+        </div>
+    </section>
+
+
+    <section id="overlay" style="position: absolute; top: 0; width: 100%; height: 100vh; background-color: rgb(8, 28, 39);display: flex;flex-direction: column;align-items: center;justify-content: center;">
+        <h1 class="text-center text-white p-5">WELCOME</h1>
+        <div class="row p-5" style="display: flex; flex-direction: column; align-items: center; gap: 10px; justify-content: space-evenly;">
+            <label for="player1" class="text-white text-center">Player 1:</label>
+            <input type="text" class="col-5 mb-5" id="player1" placeholder="enter your name" style="width: 300px;">
+        </div>
+        <button class="btn btn-outline-info mt-5" style="width: 300px;" onclick="startGame()">START THE GAME</button>
+    </section>
+
+
+    <section id="overlay2" style="position: absolute; top: 0; width: 100%; height: 100vh; background-color: rgb(8, 28, 39);padding: 50px;">
+        <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            <h1 class="text-white p-5" id="winner"></h1>
+            <button class="btn btn-outline-info m-5" onclick="restartgame()">RESTART GAME</button>
+        </div>
+    </section>
+
+
+    <script>
+
+        var score1 = 0
+        var score2 = -1
+
+        var currentround = 0
+        const maxrounds = 10
+
+        var attacker1 = ''
+        var attacker2 = ''
+
+        var gameoptions = [
+            {
+                stone : './stone.jpg'
+            },
+            {
+                paper : './paper.jpg'
+            },
+            {
+                scissor : './scissor.jpg'
+            }
+        ]
+
+        document.getElementById('overlay2').style.display='none'
+        document.getElementById('gameOverbutton').style.display='none'
+                                
+
+        function startGame(){
+            document.getElementById('playbutton').style.display='block'
+            document.getElementById('overlay').style.display='none'
+            document.getElementById('name1').value = document.getElementById('player1').value
+            document.getElementById('playerschoice').style.display='none'
+            document.getElementById('gametimer').style.display='none'
+        }
+
+        function playRound(){
+
+            document.getElementById('playerschoice').style.display='block'
+            document.getElementById('gametimer').style.display='block'
+            document.getElementById('image1').src = './que.png'
+            
+
+            let timer = document.getElementsByClassName('timer')[0]
+
+            if (currentround < maxrounds){
+                attack()
+                
+
+                let i=3
+                let timerFn = setInterval(()=>{
+                    timer.innerHTML= i
+                    i--
+                    document.getElementById('image2').src = './que.png'
+                    if(i==-1){
+                        document.getElementById('gametimer').style.display='none'
+                        clearInterval(timerFn)
+                        timer.innerHTML= ''
+                        document.getElementById('playerschoice').style.display='none'
+                        document.getElementById('playbutton').style.display='block'
+                       
+                        randomvalue = Math.floor(Math.random() * 3)
+                        attacker2 = Object.keys(gameoptions[randomvalue]).toString()
+                        document.getElementById('image2').src = Object.values(gameoptions[randomvalue])
+                    }  
+                
+                },1000)
+                attacker1=''
+            }else {
+                document.getElementById('playbutton').style.display='none'
+                document.getElementById('playerschoice').style.display='none'
+                document.getElementById('gameOverbutton').style.display='block'
+                document.getElementById('gametimer').style.display='none'
+
+            }
+        }
+    
+        
+       
+        function selectOption(item){
+            switch (item){
+                case 'stone': document.getElementById('image1').src = gameoptions[0].stone;
+                            attacker1 = 'stone';
+                            break
+                case 'paper': document.getElementById('image1').src = gameoptions[1].paper;
+                            attacker1 = 'paper';
+                            break
+                case 'scissor': document.getElementById('image1').src = gameoptions[2].scissor;
+                            attacker1 = 'scissor';    
+                            break
+            }
+        }
+
+        function attack(){
+            document.getElementById('playbutton').style.display='none'
+
+            currentround++
+            document.getElementById('currentround').innerText= 'current round : ' + currentround
+
+            if((attacker1 != attacker2) && (attacker1 != '')){
+                if(attacker1=='stone'){
+                    attacker2=='paper' ? score2++ : score1++ 
+                }else if(attacker1=='paper'){
+                    attacker2=='stone' ? score1++ : score2++
+                }else if(attacker1=='scissor'){
+                    attacker2=='stone' ? score2++ : score1++
+                }
+            }else if(attacker1 == ''){
+                    score2++
+            }
+
+            document.getElementById('score1').innerText=score1
+            document.getElementById('score2').innerText=score2
+
+        }
+        
+        
+        function gameOver(){
+
+            document.getElementById('overlay2').style.display='block'
+
+            if(score1>score2){
+                document.getElementById('winner').innerText = 'yaay!!! you won, ' + document.getElementById('name1').value
+            }else if(score1<score2){
+                document.getElementById('winner').innerText = 'Oops!!! you lost, ' + document.getElementById('name1').value
+            }else{
+                document.getElementById('winner').innerText = 'Its a tie!! '
+            }
+
+        }
+
+        function restartgame(){
+            score1 = 0
+            score2 = -1
+
+            currentround = 0
+
+            attacker1 = ''
+            attacker2 = ''
+
+            document.getElementById('player1').value = ''
+            document.getElementById('overlay').style.display='block'
+            document.getElementById('overlay2').style.display='none'
+            document.getElementById('playbutton').style.display='block'
+            document.getElementById('gameOverbutton').style.display='none'
+            document.getElementById('currentround').innerText=''
+            document.getElementById('score1').innerText=''
+            document.getElementById('score2').innerText=''
+           
+        }
+        
+    </script>
